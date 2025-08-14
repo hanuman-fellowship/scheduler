@@ -3,3 +3,6 @@ dist/
 
 # Logs
 *.log
+
+# TypeScript build info
+*.tsbuildinfo

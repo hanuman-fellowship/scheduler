@@ -58,5 +58,8 @@
     "tsc-alias": "^1.8.0",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.0.0"
+  },
+  "prisma": {
+    "seed": "ts-node -r tsconfig-paths/register src/seed.ts"
   }
 }
