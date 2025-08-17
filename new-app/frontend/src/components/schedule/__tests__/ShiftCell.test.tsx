@@ -3,17 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ShiftCell } from '../ShiftCell';
 import type { ShiftWithAssignments } from '@shared/types';
 
-// Mock ShiftBlock component
-vi.mock('../ShiftBlock', () => ({
-  ShiftBlock: ({ shift, isFirst }: any) => (
-    <span 
-      data-testid={`shift-${shift.id}`}
-      className={`shift ${isFirst ? '' : 'stacked'}`}
-    >
-      Shift {shift.id}
-    </span>
-  )
-}));
+// No longer need to mock ShiftBlock since we removed it
 
 describe('ShiftCell - Legacy Stacking', () => {
   const mockShift1: ShiftWithAssignments = {
@@ -63,11 +53,11 @@ describe('ShiftCell - Legacy Stacking', () => {
     expect(shiftBlocks).toHaveLength(3);
     
     // First shift should not have stacked class
-    expect(shiftBlocks[0].className).not.toContain('stacked');
+    expect(shiftBlocks[0]).not.toHaveClass('stacked');
     
-    // Subsequent shifts should have stacked class (for 20px padding)
-    expect(shiftBlocks[1].className).toContain('stacked');
-    expect(shiftBlocks[2].className).toContain('stacked');
+    // Subsequent shifts should have stacked class (for 2px margin)
+    expect(shiftBlocks[1]).toHaveClass('stacked');
+    expect(shiftBlocks[2]).toHaveClass('stacked');
   });
 
   it('should render empty cell with no placeholder content', () => {
@@ -82,7 +72,7 @@ describe('ShiftCell - Legacy Stacking', () => {
       />
     );
 
-    const cell = container.querySelector('.shift-cell');
+    const cell = container.querySelector('.shifts');
     expect(cell?.textContent?.trim()).toBe('');
     
     // Should not have any placeholder text
@@ -103,12 +93,12 @@ describe('ShiftCell - Legacy Stacking', () => {
       />
     );
 
-    const cell = container.querySelector('.shift-cell');
-    expect(cell?.className).toContain('today');
+    const cell = container.querySelector('.shifts');
+    expect(cell?.classList).toContain('today');
   });
 
   it('should show add button in editable mode', () => {
-    render(
+    const { container } = render(
       <ShiftCell
         shifts={[]}
         dayId={1}
@@ -119,7 +109,11 @@ describe('ShiftCell - Legacy Stacking', () => {
       />
     );
 
-    const addButton = screen.getByLabelText('Add shift for Morning on day 1');
+    // Hover to show add button
+    const cell = container.querySelector('.shifts');
+    fireEvent.mouseEnter(cell!);
+    
+    const addButton = screen.getByTitle('Add shift');
     expect(addButton).toBeTruthy();
     expect(addButton.textContent).toBe('+');
   });
@@ -127,7 +121,7 @@ describe('ShiftCell - Legacy Stacking', () => {
   it('should call onAdd when add button is clicked', () => {
     const mockOnAdd = vi.fn();
     
-    render(
+    const { container } = render(
       <ShiftCell
         shifts={[]}
         dayId={1}
@@ -139,7 +133,11 @@ describe('ShiftCell - Legacy Stacking', () => {
       />
     );
 
-    const addButton = screen.getByLabelText('Add shift for Morning on day 1');
+    // Hover to show add button
+    const cell = container.querySelector('.shifts');
+    fireEvent.mouseEnter(cell!);
+    
+    const addButton = screen.getByTitle('Add shift');
     fireEvent.click(addButton);
     
     expect(mockOnAdd).toHaveBeenCalledTimes(1);

@@ -133,8 +133,11 @@ describe('ScheduleView Shift Integration', () => {
       expect(screen.getByText('Kitchen')).toBeInTheDocument()
     })
 
-    // Find and click an add shift button
-    const addButton = screen.getByLabelText('Add shift for Morning on day 1')
+    // Hover over cell to show add button, then click it
+    const shiftCell = screen.getByTestId('morning-1')
+    await user.hover(shiftCell)
+    
+    const addButton = screen.getByTitle('Add shift')
     await user.click(addButton)
 
     expect(mockOpenModal).toHaveBeenCalledWith('shift', {
@@ -228,8 +231,11 @@ describe('ScheduleView Shift Integration', () => {
       expect(screen.getByText('Kitchen')).toBeInTheDocument()
     })
 
-    // Click add shift button for area schedule
-    const addButton = screen.getByLabelText('Add shift for Afternoon on day 2')
+    // Hover over cell to show add button, then click it
+    const shiftCell = screen.getByTestId('afternoon-2')
+    await user.hover(shiftCell)
+    
+    const addButton = screen.getByTitle('Add shift')
     await user.click(addButton)
 
     expect(mockOpenModal).toHaveBeenCalledWith('shift', {
